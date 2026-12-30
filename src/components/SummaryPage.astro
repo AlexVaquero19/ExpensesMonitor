@@ -1,0 +1,52 @@
+<section class="content page-view" id="page-summary" data-page="summary">
+	<div class="page-heading">
+		<div>
+			<div class="eyebrow">UNA VISTA DE CONJUNTO</div>
+			<h1>Resumen</h1>
+			<p id="summary-description">Así van tus finanzas en todos los periodos.</p>
+		</div>
+		<div class="heading-actions">
+			<div class="summary-period-control">
+				<label class="field compact-field" for="summary-month">Periodo
+					<input class="field-input month-select" id="summary-month" type="hidden" data-date-picker="month" data-date-picker-label="Periodo" data-date-picker-empty-label="Todos los periodos" />
+				</label>
+				<button class="button button-quiet" id="summary-clear-period" type="button" aria-label="Mostrar todos los periodos" disabled>Todos</button>
+			</div>
+			<button class="button button-primary" type="button" data-nav="movements">Ver movimientos <span aria-hidden="true">→</span></button>
+		</div>
+	</div>
+	<div class="summary-grid" aria-label="Resumen del periodo">
+		<article class="summary-card">
+			<div class="summary-top"><span>Ingresos</span><span class="summary-icon" aria-hidden="true">↗</span></div>
+			<div class="summary-value" id="summary-income">0,00 €</div>
+			<div class="summary-foot">Dinero recibido</div>
+		</article>
+		<article class="summary-card">
+			<div class="summary-top"><span>Gastos</span><span class="summary-icon" aria-hidden="true">↘</span></div>
+			<div class="summary-value" id="summary-expenses">0,00 €</div>
+			<div class="summary-foot">Dinero gastado</div>
+		</article>
+		<article class="summary-card balance">
+			<div class="summary-top"><span>Balance</span><span class="summary-icon" aria-hidden="true">＝</span></div>
+			<div class="summary-value" id="summary-balance">0,00 €</div>
+			<div class="summary-foot" id="summary-count">Sin movimientos</div>
+		</article>
+	</div>
+	<div class="summary-lower">
+		<section class="section-card chart-card" aria-labelledby="chart-title">
+			<div class="section-heading">
+				<div><h2 id="chart-title">Ingresos y gastos</h2><p class="section-subtitle" id="chart-subtitle">Totales por mes</p></div>
+			</div>
+			<div class="chart-overflow">
+				<div class="chart-canvas-wrap" id="monthly-chart-wrap">
+					<canvas id="monthly-chart" role="img" aria-label="Gráfico de ingresos y gastos por mes"></canvas>
+				</div>
+			</div>
+			<p class="chart-empty" id="chart-empty" hidden>Aún no hay movimientos para mostrar en este periodo.</p>
+		</section>
+		<section class="section-card category-summary">
+			<div class="section-heading"><div><h2>En qué gastas</h2><p class="section-subtitle" id="summary-category-subtitle">Principales categorías de todos los periodos</p></div></div>
+			<div class="summary-category-list" id="summary-categories"></div>
+		</section>
+	</div>
+</section>

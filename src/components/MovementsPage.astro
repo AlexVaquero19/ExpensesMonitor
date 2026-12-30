@@ -1,0 +1,68 @@
+<section class="content page-view" id="page-movements" data-page="movements" hidden>
+	<div class="page-heading">
+		<div><div class="eyebrow">HISTORIAL DE ACTIVIDAD</div><h1>Movimientos</h1><p>Consulta, filtra y organiza ingresos y gastos.</p></div>
+		<div class="heading-actions">
+			<button class="button button-quiet movement-action-button" id="open-statement-import" type="button" aria-label="Importar extracto" title="Importar extracto"><span class="movement-action-icon" aria-hidden="true">↥</span><span class="movement-action-label">Importar extracto</span></button>
+			<button class="button button-primary movement-action-button" id="add-movement" type="button" aria-label="Nuevo movimiento" title="Nuevo movimiento"><span class="movement-action-icon" aria-hidden="true">＋</span><span class="movement-action-label">Nuevo movimiento</span></button>
+		</div>
+	</div>
+	<section class="section-card transactions-card" aria-labelledby="movements-title">
+		<div class="transactions-head">
+			<div class="section-heading">
+				<div class="flex items-center justify-between">
+					<div>
+						<h2 id="movements-title">Todos tus movimientos</h2><p class="section-subtitle" id="movement-count">0 movimientos</p>
+					</div>
+				</div>
+
+				<div class="movement-period-control">
+					<label class="eyebrow" for="movement-month"><span class="movement-period-label">PERIODO</span><input class="month-select" id="movement-month" type="hidden" data-date-picker="month" data-date-picker-label="Periodo de movimientos" data-date-picker-empty-label="Todos los periodos" /></label>
+					<button class="button button-quiet movement-period-clear" id="movement-clear-period" type="button" aria-label="Quitar filtro de periodo" disabled>Todos</button>
+				</div>
+			</div>
+			<div class="movement-controls">
+				<button class="button button-quiet movement-filter-toggle" id="movement-filter-toggle" type="button" aria-controls="movement-filter-panel" aria-expanded="false">
+					Filtros <span class="movement-filter-count" id="movement-filter-count" hidden></span>
+				</button>
+				<div class="filters movement-filter-panel" id="movement-filter-panel" role="group" aria-label="Filtros de movimientos">
+					<select class="filter-select" id="type-filter" aria-label="Filtrar por tipo">
+						<option value="all">Todos los tipos</option><option value="income">Ingresos</option><option value="expense">Gastos</option>
+					</select>
+					<select class="filter-select" id="category-filter" aria-label="Filtrar por categoría"><option value="all">Todas las categorías</option></select>
+					<select class="filter-select" id="account-filter" aria-label="Filtrar por cuenta"><option value="all">Todas las cuentas</option></select>
+				</div>
+				<div class="movement-actions" id="movement-actions">
+					<button class="icon-button movement-actions-toggle" id="movement-actions-toggle" type="button" aria-label="Más acciones" aria-controls="movement-actions-menu" aria-expanded="false">⋯</button>
+					<div class="movement-actions-menu" id="movement-actions-menu" role="group" aria-label="Más acciones">
+						<button class="button button-quiet" id="export-csv" type="button">↓ Exportar CSV</button>
+						<button class="button button-quiet" id="export-json" type="button">Guardar copia</button>
+						<button class="button button-quiet" id="import-json" type="button">Restaurar copia</button>
+					</div>
+				</div>
+				<input id="backup-file" type="file" accept="application/json,.json" hidden />
+			</div>
+		</div>
+		<div class="table-wrap" id="movement-table-wrap" role="region" aria-label="Lista de movimientos" tabindex="0">
+			<table class="transactions-table">
+				<thead><tr><th>Movimiento</th><th>Fecha</th><th>Categoría</th><th>Cuenta</th><th>Importe</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+				<tbody id="movement-rows"></tbody>
+			</table>
+			<div class="movement-mobile-list" id="movement-mobile-list" role="list" aria-label="Movimientos"></div>
+			<div class="empty-state" id="empty-state" hidden><strong>Aún no hay movimientos</strong>Añade un ingreso o un gasto para empezar.</div>
+		</div>
+		<nav class="movement-pagination" id="movement-pagination" aria-label="Paginación de movimientos" hidden>
+			<label class="movement-page-size" for="movement-page-size">Filas por página
+				<select class="filter-select" id="movement-page-size">
+					<option value="25" selected>25</option><option value="50">50</option><option value="100">100</option>
+				</select>
+			</label>
+			<span class="movement-page-status" id="movement-page-status" aria-live="polite"></span>
+			<div class="movement-page-controls">
+				<button class="button button-quiet" id="movement-page-first" type="button" aria-label="Primera página">«</button>
+				<button class="button button-quiet" id="movement-page-previous" type="button" aria-label="Página anterior">‹</button>
+				<button class="button button-quiet" id="movement-page-next" type="button" aria-label="Página siguiente">›</button>
+				<button class="button button-quiet" id="movement-page-last" type="button" aria-label="Última página">»</button>
+			</div>
+		</nav>
+	</section>
+</section>

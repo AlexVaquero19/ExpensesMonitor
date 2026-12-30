@@ -1,0 +1,32 @@
+<dialog id="movement-dialog" aria-labelledby="movement-dialog-title">
+	<form class="dialog-body" id="movement-form">
+		<div class="dialog-head dialog-heading">
+			<div><h2 id="movement-dialog-title">Nuevo movimiento</h2><p>Registra un ingreso o un gasto.</p></div>
+			<button class="icon-button" type="button" data-close-movement aria-label="Cerrar">×</button>
+		</div>
+		<input id="movement-id" type="hidden" />
+		<label class="field">Tipo de movimiento
+			<select class="field-input" id="movement-type" required><option value="expense">Gasto</option><option value="income">Ingreso</option></select>
+		</label>
+		<label class="field">Descripción
+			<input class="field-input" id="movement-description" maxlength="120" placeholder="Ej. Compra semanal" required />
+		</label>
+		<div class="form-row">
+			<label class="field">Importe (€)
+				<input class="field-input" id="movement-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" required />
+			</label>
+			<label class="field">Fecha
+				<input class="field-input" id="movement-date" type="hidden" data-date-picker="date" data-date-picker-label="Fecha del movimiento" />
+			</label>
+		</div>
+		<div class="form-row">
+			<label class="field">Categoría
+				<select class="field-input" id="movement-category" required></select>
+			</label>
+			<label class="field">Cuenta
+				<select class="field-input" id="movement-account" required></select>
+			</label>
+		</div>
+		<div class="form-actions"><button class="button button-quiet" type="button" data-close-movement>Cancelar</button><button class="button button-primary" type="submit">Guardar movimiento</button></div>
+	</form>
+</dialog>

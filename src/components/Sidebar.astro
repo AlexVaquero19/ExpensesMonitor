@@ -1,0 +1,29 @@
+<aside class="sidebar" id="app-sidebar" aria-label="Navegación principal">
+	<a class="brand" href="#summary" data-nav="summary">
+		<span class="brand-mark" aria-hidden="true">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H20v14H6.5A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 8h16M15.5 13h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+		</span>
+		Bolsillo
+	</a>
+	<div class="sidebar-label">TU ESPACIO</div>
+	<nav class="nav-list" aria-label="Secciones">
+		<button class="nav-item active" type="button" data-nav="summary" title="Resumen"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Resumen</span></button>
+		<button class="nav-item" type="button" data-nav="movements" title="Movimientos"><span class="nav-icon" aria-hidden="true">↕</span><span class="nav-label">Movimientos</span></button>
+		<button class="nav-item" type="button" data-nav="categories" title="Categorías"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">Categorías</span></button>
+		<button class="nav-item" type="button" data-nav="accounts" title="Cuentas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H20v13H6.5A2.5 2.5 0 0 1 4 16.5v-8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 9h16M15.5 14h.01M7 6V4.5A1.5 1.5 0 0 1 8.5 3H18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="nav-label">Cuentas</span></button>
+		<button class="nav-item" type="button" data-nav="profiles" title="Perfiles"><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-label">Perfiles</span></button>
+	</nav>
+	<div class="sidebar-bottom">
+		<div class="profile-switcher sidebar-profile-switcher" id="profile-switcher">
+			<button class="profile-trigger" id="profile-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="profile-menu">
+				<span class="profile-avatar" id="profile-avatar" aria-hidden="true">MP</span>
+				<span class="profile-trigger-copy"><small>PERFIL ACTIVO</small><strong id="header-profile-name">Mi perfil</strong></span>
+				<svg class="profile-chevron" width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			</button>
+			<div class="profile-menu" id="profile-menu" role="menu" aria-label="Cambiar perfil" hidden></div>
+		</div>
+		<button class="icon-button sidebar-theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">
+			<svg class="theme-toggle-icon" id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+		</button>
+	</div>
+</aside>

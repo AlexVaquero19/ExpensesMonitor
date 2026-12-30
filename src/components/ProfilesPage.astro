@@ -1,0 +1,20 @@
+<section class="content page-view" id="page-profiles" data-page="profiles" hidden>
+	<div class="page-heading">
+		<div><div class="eyebrow">ESPACIOS INDEPENDIENTES</div><h1>Perfiles</h1><p>Cada perfil tiene sus propias cuentas, categorías y movimientos.</p></div>
+	</div>
+	<div class="management-layout">
+		<section class="section-card management-panel">
+			<div class="section-heading"><div><h2>Crear un perfil</h2><p class="section-subtitle">Puedes tener espacios separados para distintas personas o contextos.</p></div></div>
+			<form class="management-form" id="profile-form">
+				<label class="field">Nombre del perfil
+					<input class="field-input" id="profile-name" maxlength="60" placeholder="Ej. Personal" required />
+				</label>
+				<button class="button button-primary" type="submit">＋ Crear perfil</button>
+			</form>
+		</section>
+		<section class="section-card management-panel">
+			<div class="section-heading"><div><h2>Perfiles disponibles</h2><p class="section-subtitle">Cambia de perfil desde el selector de la parte superior.</p></div><span class="count-pill" id="profile-count">0</span></div>
+			<div class="entity-list" id="profile-list"></div>
+		</section>
+	</div>
+</section>

@@ -1,0 +1,54 @@
+<section class="content page-view" id="page-categories" data-page="categories" hidden>
+	<div class="page-heading">
+		<div><div class="eyebrow">ORGANIZA TUS MOVIMIENTOS</div><h1>Categorías</h1><p>Elige un nombre y un emoji para reconocerlas al instante.</p></div>
+	</div>
+	<div class="management-layout">
+		<section class="section-card management-panel">
+			<div class="section-heading"><div><h2 id="category-form-title">Nueva categoría</h2><p class="section-subtitle">Las categorías pueden ser de ingreso o de gasto.</p></div></div>
+			<form class="management-form" id="category-form">
+				<input id="category-id" type="hidden" />
+				<label class="field">Nombre
+					<input class="field-input" id="category-name" maxlength="60" placeholder="Ej. Comida" required />
+				</label>
+				<div class="form-row">
+					<label class="field">Emoji
+						<div class="emoji-picker" id="emoji-picker">
+							<input id="category-emoji" type="hidden" value="🛒" />
+							<button class="emoji-trigger" id="emoji-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="emoji-menu">
+								<span class="emoji-preview" id="emoji-preview" aria-hidden="true">🛒</span><span id="emoji-trigger-label">Elegir emoji</span>
+								<svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+							</button>
+							<div class="emoji-menu" id="emoji-menu" role="dialog" aria-label="Elegir emoji" hidden>
+								<div class="emoji-grid" aria-label="Emojis sugeridos">
+									<button class="emoji-choice" type="button" data-emoji="🛒" aria-label="Carrito de compra">🛒</button>
+									<button class="emoji-choice" type="button" data-emoji="🍽️" aria-label="Comida">🍽️</button>
+									<button class="emoji-choice" type="button" data-emoji="🏠" aria-label="Casa">🏠</button>
+									<button class="emoji-choice" type="button" data-emoji="🚗" aria-label="Coche">🚗</button>
+									<button class="emoji-choice" type="button" data-emoji="🚲" aria-label="Bicicleta">🚲</button>
+									<button class="emoji-choice" type="button" data-emoji="💡" aria-label="Luz">💡</button>
+									<button class="emoji-choice" type="button" data-emoji="🎁" aria-label="Regalo">🎁</button>
+									<button class="emoji-choice" type="button" data-emoji="🎈" aria-label="Ocio">🎈</button>
+									<button class="emoji-choice" type="button" data-emoji="🐾" aria-label="Mascotas">🐾</button>
+									<button class="emoji-choice" type="button" data-emoji="💰" aria-label="Dinero">💰</button>
+									<button class="emoji-choice" type="button" data-emoji="💼" aria-label="Trabajo">💼</button>
+									<button class="emoji-choice" type="button" data-emoji="✨" aria-label="Otros">✨</button>
+								</div>
+								<label class="field emoji-custom-field">O escribe tu propio emoji
+									<input class="field-input" id="category-custom-emoji" maxlength="16" placeholder="Pega o escribe uno" />
+								</label>
+							</div>
+						</div>
+					</label>
+					<label class="field">Tipo
+						<select class="field-input" id="category-type"><option value="expense">Gasto</option><option value="income">Ingreso</option></select>
+					</label>
+				</div>
+				<div class="form-actions"><button class="button button-quiet" id="category-cancel" type="button" hidden>Cancelar</button><button class="button button-primary" id="category-submit" type="submit">＋ Añadir categoría</button></div>
+			</form>
+		</section>
+		<section class="section-card management-panel">
+			<div class="section-heading"><div><h2>Tus categorías</h2><p class="section-subtitle">El emoji también aparece junto a cada movimiento.</p></div><span class="count-pill" id="category-count">0</span></div>
+			<div class="entity-list" id="category-list"></div>
+		</section>
+	</div>
+</section>

@@ -1,0 +1,20 @@
+<section class="content page-view" id="page-accounts" data-page="accounts" hidden>
+	<div class="page-heading">
+		<div><div class="eyebrow">DÓNDE GUARDAS TU DINERO</div><h1>Cuentas</h1><p>Separa tus movimientos por cuenta o lugar de uso.</p></div>
+	</div>
+	<div class="management-layout">
+		<section class="section-card management-panel">
+			<div class="section-heading"><div><h2>Nueva cuenta</h2><p class="section-subtitle">Por ejemplo, efectivo o cuenta bancaria.</p></div></div>
+			<form class="management-form" id="account-form">
+				<label class="field">Nombre
+					<input class="field-input" id="account-name" maxlength="60" placeholder="Ej. Cuenta corriente" required />
+				</label>
+				<button class="button button-primary" type="submit">＋ Añadir cuenta</button>
+			</form>
+		</section>
+		<section class="section-card management-panel">
+			<div class="section-heading"><div><h2>Tus cuentas</h2><p class="section-subtitle">Elige una cuenta al registrar un movimiento.</p></div><span class="count-pill" id="account-count">0</span></div>
+			<div class="entity-list" id="account-list"></div>
+		</section>
+	</div>
+</section>

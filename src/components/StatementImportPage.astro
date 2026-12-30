@@ -1,0 +1,95 @@
+<section class="content page-view" id="page-import" data-page="import" hidden>
+	<input id="statement-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+	<div class="page-heading">
+		<div>
+			<div class="eyebrow">IMPORTACIÓN LOCAL</div>
+			<h1>Importar extracto</h1>
+			<p>Lee un Excel de BBVA y revisa los movimientos antes de guardarlos.</p>
+		</div>
+		<button class="button button-quiet" id="return-to-movements" type="button">← Volver a movimientos</button>
+	</div>
+
+	<div class="statement-layout">
+		<section class="section-card statement-panel" id="statement-upload-panel" aria-labelledby="statement-file-title">
+			<div class="section-heading">
+				<div><h2 id="statement-file-title">1. Selecciona tu Excel</h2><p class="section-subtitle">Formato .xlsx · hoja de movimientos BBVA</p></div>
+				<span class="statement-step" aria-hidden="true">01</span>
+			</div>
+			<div class="statement-upload">
+				<span class="statement-upload-icon" aria-hidden="true">↥</span>
+				<strong id="statement-file-name">Todavía no has seleccionado un archivo</strong>
+				<p>El archivo se analiza en este navegador; no se sube a ningún servidor.</p>
+				<button class="button button-primary" id="statement-file-trigger" type="button">Elegir archivo .xlsx</button>
+			</div>
+			<p class="statement-status" id="statement-status" role="status" aria-live="polite" hidden></p>
+			<div class="statement-local-note">
+				<span aria-hidden="true">●</span>
+				<span>Usaremos la columna <strong>Fecha</strong>. Los importes positivos serán ingresos y los negativos gastos, también en los traspasos.</span>
+			</div>
+		</section>
+
+		<section class="section-card statement-panel statement-preview" id="statement-preview" aria-labelledby="statement-preview-title" hidden>
+			<div class="section-heading">
+				<div><h2 id="statement-preview-title">2. Revisa antes de importar</h2><p class="section-subtitle" id="statement-file-summary"></p></div>
+				<div class="statement-preview-actions">
+					<button class="button button-quiet" id="statement-change-file" type="button">Cambiar Excel</button>
+					<span class="statement-step" aria-hidden="true">02</span>
+				</div>
+			</div>
+			<div class="statement-review-grid">
+				<div class="statement-overview">
+					<div class="statement-stats" aria-label="Resumen del extracto">
+						<div><strong id="statement-rows-count">0</strong><span>movimientos</span></div>
+						<div><strong id="statement-incomes">0</strong><span>ingresos</span></div>
+						<div><strong id="statement-expenses">0</strong><span>gastos</span></div>
+						<div><strong id="statement-period">—</strong><span>periodo</span></div>
+					</div>
+					<div class="statement-sample-block">
+						<h3>Ejemplos leídos</h3>
+						<ul class="statement-samples" id="statement-samples"></ul>
+					</div>
+					<p class="statement-assignment-note">El Excel se procesa solo en este navegador. Usaremos la columna Fecha; positivos como ingresos y negativos como gastos, también los traspasos.</p>
+				</div>
+				<div class="statement-settings">
+					<div class="form-row statement-targets">
+						<label class="field" for="statement-account">Cuenta de destino
+							<select class="field-input" id="statement-account" required></select>
+						</label>
+					</div>
+					<section class="statement-category-preview" aria-labelledby="statement-category-title">
+						<div class="section-heading">
+							<div><h3 id="statement-category-title">Categorías según el concepto</h3><p class="section-subtitle" id="statement-category-count"></p></div>
+						</div>
+						<p class="statement-assignment-note">Cada movimiento se asigna por su concepto; los comercios frecuentes pueden tener categoría propia. Las categorías nuevas se guardarán solo al confirmar la importación.</p>
+						<ul class="statement-category-summary" id="statement-category-summary" aria-label="Categorías propuestas"></ul>
+						<p class="statement-category-extra" id="statement-category-extra" hidden></p>
+					</section>
+
+					<fieldset class="statement-mode">
+						<legend>3. Elige qué hacer con los movimientos</legend>
+						<label class="statement-mode-option">
+							<input type="radio" name="statement-mode" value="append" checked />
+							<span><strong>Añadir</strong><small>Conservar lo actual y omitir coincidencias ya importadas.</small></span>
+						</label>
+						<label class="statement-mode-option statement-mode-danger">
+							<input type="radio" name="statement-mode" value="replace" />
+							<span><strong>Sustituir movimientos del perfil</strong><small>Eliminar sus movimientos y cargar este extracto. Se conservan perfiles, cuentas y categorías.</small></span>
+						</label>
+					</fieldset>
+
+					<p class="statement-duplicate-note" id="statement-duplicate-note" hidden></p>
+					<div class="statement-issues" id="statement-issues" hidden>
+						<strong><span id="statement-issue-count">0</span> filas no se pudieron interpretar</strong>
+						<ul id="statement-issue-list"></ul>
+						<label class="statement-confirm-issues"><input id="statement-accept-issues" type="checkbox" /> Importar las filas válidas y aceptar que esas filas queden fuera.</label>
+					</div>
+
+					<div class="statement-actions">
+						<p id="statement-import-summary" aria-live="polite"></p>
+						<button class="button button-primary" id="statement-import-button" type="button" disabled>Importar movimientos</button>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</section>

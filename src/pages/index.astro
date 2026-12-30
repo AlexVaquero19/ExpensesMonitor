@@ -1,0 +1,43 @@
+---
+import '../styles/global.css';
+import AccountsPage from '../components/AccountsPage.astro';
+import CategoriesPage from '../components/CategoriesPage.astro';
+import Header from '../components/Header.astro';
+import MovementDialog from '../components/MovementDialog.astro';
+import MovementsPage from '../components/MovementsPage.astro';
+import ProfilesPage from '../components/ProfilesPage.astro';
+import Sidebar from '../components/Sidebar.astro';
+import StatementImportPage from '../components/StatementImportPage.astro';
+import SummaryPage from '../components/SummaryPage.astro';
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#f5f7f5" />
+		<meta name="description" content="Gestiona tus ingresos y gastos de forma privada y local." />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>Bolsillo — Finanzas personales</title>
+	</head>
+	<body>
+		<div class="app-shell">
+			<Sidebar />
+			<main class="main-area">
+				<Header />
+				<SummaryPage />
+				<MovementsPage />
+				<CategoriesPage />
+				<AccountsPage />
+				<ProfilesPage />
+				<StatementImportPage />
+			</main>
+		</div>
+		<MovementDialog />
+		<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+		<script>
+			import '../scripts/app';
+		</script>
+	</body>
+</html>
