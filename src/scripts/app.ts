@@ -131,7 +131,7 @@ function renderSummaryChart(month: string, movementCount: number, sourceMovement
 		const currentYear = String(new Date().getFullYear());
 		const previousYear = String(new Date().getFullYear() - 1);
 		const years = [...new Set([currentYear, previousYear, ...sourceMovements.map((item) => item.date.slice(0, 4))])].sort((a, b) => b.localeCompare(a));
-		const selectedYear = yearSelect.value && (yearSelect.value === 'all' || years.includes(yearSelect.value)) ? yearSelect.value : currentYear;
+		const selectedYear = yearSelect.value && (yearSelect.value === 'all' || years.includes(yearSelect.value)) ? yearSelect.value : 'all';
 		yearSelect.innerHTML = `<option value="all">Todos los años</option>${years.map((year) => `<option value="${year}">${year}</option>`).join('')}`;
 		yearSelect.value = selectedYear;
 		syncSelectControl(yearSelect);
