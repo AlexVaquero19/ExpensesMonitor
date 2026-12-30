@@ -3,7 +3,16 @@ import type { Account, Backup, Category, FinanceData, Movement, Preferences, Pro
 
 const DATABASE_NAME = 'bolsillo-local';
 const DATABASE_VERSION = 2;
-const CATEGORY_COLORS = ['#347d5b', '#70bd8a', '#df9d48', '#6c8cbd', '#9a7abd', '#d76559', '#819087'];
+const CATEGORY_COLORS = ['#366a7f', '#4c979b', '#2d5a6b', '#6c8cbd', '#df9d48', '#d76559', '#9a7abd'];
+const LEGACY_COLOR_MAP: Record<string, string> = {
+	'#347d5b': '#366a7f',
+	'#2a8058': '#366a7f',
+	'#286d4c': '#2d5a6b',
+	'#5b9c75': '#4c979b',
+	'#70bd8a': '#4c979b',
+	'#70c794': '#4c979b',
+	'#4ade80': '#4c979b',
+};
 let databasePromise: Promise<IDBDatabase> | undefined;
 
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
@@ -37,7 +46,7 @@ function openDatabase(): Promise<IDBDatabase> {
 				}
 				if (event.oldVersion < 2) {
 					const profileId = crypto.randomUUID();
-					transaction.objectStore('profiles').put({ id: profileId, name: 'Perfil principal', color: '#347d5b' });
+					transaction.objectStore('profiles').put({ id: profileId, name: 'Perfil principal', color: '#366a7f' });
 					for (const storeName of ['accounts', 'categories', 'movements'] as const) {
 						const store = transaction.objectStore(storeName);
 						const cursorRequest = store.openCursor();
@@ -76,17 +85,17 @@ function openDatabase(): Promise<IDBDatabase> {
 }
 
 function defaultProfile(): Profile {
-	return { id: crypto.randomUUID(), name: 'Mi perfil', color: '#347d5b' };
+	return { id: crypto.randomUUID(), name: 'Mi perfil', color: '#366a7f' };
 }
 
 function defaultAccounts(profileId: string): Account[] {
-	return [{ id: crypto.randomUUID(), profileId, name: 'Cuenta principal', color: '#347d5b' }];
+	return [{ id: crypto.randomUUID(), profileId, name: 'Cuenta principal', color: '#366a7f' }];
 }
 
 function defaultCategories(profileId: string): Category[] {
 	return [
-		{ id: crypto.randomUUID(), profileId, name: 'Salario', type: 'income', color: '#347d5b', emoji: '💰' },
-		{ id: crypto.randomUUID(), profileId, name: 'Otros ingresos', type: 'income', color: '#70bd8a', emoji: '✨' },
+		{ id: crypto.randomUUID(), profileId, name: 'Salario', type: 'income', color: '#366a7f', emoji: '💰' },
+		{ id: crypto.randomUUID(), profileId, name: 'Otros ingresos', type: 'income', color: '#4c979b', emoji: '✨' },
 		{ id: crypto.randomUUID(), profileId, name: 'Vivienda', type: 'expense', color: '#d76559', emoji: '🏠' },
 		{ id: crypto.randomUUID(), profileId, name: 'Alimentación', type: 'expense', color: '#df9d48', emoji: '🛒' },
 		{ id: crypto.randomUUID(), profileId, name: 'Transporte', type: 'expense', color: '#6c8cbd', emoji: '🚲' },
@@ -119,6 +128,18 @@ async function ensureInitialData(database: IDBDatabase): Promise<void> {
 	const activeProfileId = profiles.some((item) => item.id === preferences?.activeProfileId) ? preferences!.activeProfileId : profile.id;
 	if (!preferences || preferences.activeProfileId !== activeProfileId) {
 		transaction.objectStore('preferences').put({ id: 'preferences', theme: preferences?.theme === 'dark' ? 'dark' : 'light', activeProfileId });
+	}
+	for (const entry of profiles) {
+		const mapped = LEGACY_COLOR_MAP[entry.color.toLowerCase()];
+		if (mapped) transaction.objectStore('profiles').put({ ...entry, color: mapped });
+	}
+	for (const entry of accounts) {
+		const mapped = LEGACY_COLOR_MAP[entry.color.toLowerCase()];
+		if (mapped) transaction.objectStore('accounts').put({ ...entry, color: mapped });
+	}
+	for (const entry of categories) {
+		const mapped = LEGACY_COLOR_MAP[entry.color.toLowerCase()];
+		if (mapped) transaction.objectStore('categories').put({ ...entry, color: mapped });
 	}
 	await done;
 }

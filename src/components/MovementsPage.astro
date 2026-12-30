@@ -2,8 +2,8 @@
 	<div class="page-heading">
 		<div><div class="eyebrow">HISTORIAL DE ACTIVIDAD</div><h1>Movimientos</h1><p>Consulta, filtra y organiza ingresos y gastos.</p></div>
 		<div class="heading-actions">
-			<button class="button button-quiet movement-action-button" id="open-statement-import" type="button" aria-label="Importar extracto" title="Importar extracto"><span class="movement-action-icon" aria-hidden="true">↥</span><span class="movement-action-label">Importar extracto</span></button>
-			<button class="button button-primary movement-action-button" id="add-movement" type="button" aria-label="Nuevo movimiento" title="Nuevo movimiento"><span class="movement-action-icon" aria-hidden="true">＋</span><span class="movement-action-label">Nuevo movimiento</span></button>
+			<button class="button button-quiet movement-action-button" id="open-statement-import" type="button" aria-label="Importar extracto" title="Importar extracto"><span class="movement-action-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg></span><span class="movement-action-label">Importar extracto</span></button>
+			<button class="button button-primary movement-action-button" id="add-movement" type="button" aria-label="Nuevo movimiento" title="Nuevo movimiento"><span class="movement-action-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span><span class="movement-action-label">Nuevo movimiento</span></button>
 		</div>
 	</div>
 	<section class="section-card transactions-card" aria-labelledby="movements-title">
@@ -21,6 +21,10 @@
 				</div>
 			</div>
 			<div class="movement-controls">
+				<div class="movement-search-wrap">
+					<svg class="movement-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+					<input class="movement-search-input" id="movement-search" type="search" placeholder="Buscar por concepto, categoría, cuenta o importe..." aria-label="Buscar movimientos" autocomplete="off" />
+				</div>
 				<button class="button button-quiet movement-filter-toggle" id="movement-filter-toggle" type="button" aria-controls="movement-filter-panel" aria-expanded="false">
 					Filtros <span class="movement-filter-count" id="movement-filter-count" hidden></span>
 				</button>
@@ -32,15 +36,20 @@
 					<select class="filter-select" id="account-filter" aria-label="Filtrar por cuenta"><option value="all">Todas las cuentas</option></select>
 				</div>
 				<div class="movement-actions" id="movement-actions">
-					<button class="icon-button movement-actions-toggle" id="movement-actions-toggle" type="button" aria-label="Más acciones" aria-controls="movement-actions-menu" aria-expanded="false">⋯</button>
+					<button class="icon-button movement-actions-toggle" id="movement-actions-toggle" type="button" aria-label="Más acciones" aria-controls="movement-actions-menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
 					<div class="movement-actions-menu" id="movement-actions-menu" role="group" aria-label="Más acciones">
-						<button class="button button-quiet" id="export-csv" type="button">↓ Exportar CSV</button>
+						<button class="button button-quiet" id="export-csv" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Exportar CSV</button>
 						<button class="button button-quiet" id="export-json" type="button">Guardar copia</button>
 						<button class="button button-quiet" id="import-json" type="button">Restaurar copia</button>
 					</div>
 				</div>
 				<input id="backup-file" type="file" accept="application/json,.json" hidden />
 			</div>
+		</div>
+		<div class="movement-filtered-summary" id="movement-filtered-summary" aria-live="polite" hidden>
+			<span>Ingresos: <strong class="amount-income" id="filtered-income">0,00 €</strong></span>
+			<span>Gastos: <strong class="amount-expense" id="filtered-expenses">0,00 €</strong></span>
+			<span>Balance: <strong id="filtered-balance">0,00 €</strong></span>
 		</div>
 		<div class="table-wrap" id="movement-table-wrap" role="region" aria-label="Lista de movimientos" tabindex="0">
 			<table class="transactions-table">
@@ -58,10 +67,10 @@
 			</label>
 			<span class="movement-page-status" id="movement-page-status" aria-live="polite"></span>
 			<div class="movement-page-controls">
-				<button class="button button-quiet" id="movement-page-first" type="button" aria-label="Primera página">«</button>
-				<button class="button button-quiet" id="movement-page-previous" type="button" aria-label="Página anterior">‹</button>
-				<button class="button button-quiet" id="movement-page-next" type="button" aria-label="Página siguiente">›</button>
-				<button class="button button-quiet" id="movement-page-last" type="button" aria-label="Última página">»</button>
+				<button class="button button-quiet" id="movement-page-first" type="button" aria-label="Primera página" title="Primera página"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg></button>
+				<button class="button button-quiet" id="movement-page-previous" type="button" aria-label="Página anterior" title="Página anterior"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+				<button class="button button-quiet" id="movement-page-next" type="button" aria-label="Página siguiente" title="Página siguiente"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+				<button class="button button-quiet" id="movement-page-last" type="button" aria-label="Última página" title="Última página"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 17 5-5-5-5"/><path d="m6 17 5-5-5-5"/></svg></button>
 			</div>
 		</nav>
 	</section>

@@ -1,5 +1,6 @@
-import Chart from 'chart.js/auto';
+import { BarController, BarElement, CategoryScale, Chart, Legend, LinearScale, Tooltip } from 'chart.js';
 import type { ChartOptions } from 'chart.js';
+Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 import { filterMovements, formatCurrency, monthlyMovementTotals, movementsToCsv, newImportedMovements, paginateMovements, summarizeMovements, validateBackup } from '../lib/finance';
 import type { Account, Category, FinanceData, Movement, MovementType, Preferences, Theme } from '../lib/finance';
 import { parseBankStatementRows, type ParsedStatement } from '../lib/bank-statement';
@@ -21,7 +22,7 @@ const today = () => {
 	const date = new Date();
 	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 };
-const COLORS = ['#347d5b', '#70bd8a', '#df9d48', '#6c8cbd', '#9a7abd', '#d76559', '#819087'];
+const COLORS = ['#366a7f', '#4c979b', '#2d5a6b', '#6c8cbd', '#df9d48', '#d76559', '#9a7abd'];
 let movementPage = 0;
 let movementPageCount = 1;
 let summaryChart: Chart<'bar', number[], string> | undefined;
@@ -50,7 +51,7 @@ function applyTheme(theme: Theme) {
 		? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'
 		: '<path d="M20.2 15.6A8.4 8.4 0 0 1 8.4 3.8 8.5 8.5 0 1 0 20.2 15.6Z"/>';
 	const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-	if (themeColor) themeColor.content = theme === 'dark' ? '#141a17' : '#f5f7f5';
+	if (themeColor) themeColor.content = theme === 'dark' ? '#020617' : '#f3f7f7';
 }
 
 function updateSelect(select: HTMLSelectElement, items: { id: string; name: string }[], firstLabel: string) {
@@ -106,7 +107,7 @@ function renderProfiles() {
 		</article>`).join('');
 }
 
-function renderSummaryChart(month: string, movementCount: number) {
+function renderSummaryChart(month: string, movementCount: number, sourceMovements: Movement[] = data.movements) {
 	let periods: Array<{ label: string; title: string; income: number; expenses: number }>;
 	if (month) {
 		const [year, monthNumber] = month.split('-').map(Number);
@@ -115,7 +116,7 @@ function renderSummaryChart(month: string, movementCount: number) {
 		periods = Array.from({ length: Math.ceil(days / 7) }, (_, index) => {
 			const start = index * 7 + 1;
 			const end = Math.min(days, start + 6);
-			const weekMovements = data.movements.filter((item) => item.date.startsWith(month) && Number(item.date.slice(-2)) >= start && Number(item.date.slice(-2)) <= end);
+			const weekMovements = sourceMovements.filter((item) => item.date.startsWith(month) && Number(item.date.slice(-2)) >= start && Number(item.date.slice(-2)) <= end);
 			return {
 				label: `${start}–${end}`,
 				title: `${start}–${end} de ${selectedMonth}`,
@@ -126,7 +127,18 @@ function renderSummaryChart(month: string, movementCount: number) {
 		$('#chart-subtitle').textContent = `Desglose semanal de ${selectedMonth}`;
 		$('#monthly-chart').setAttribute('aria-label', `Gráfico de ingresos y gastos por semana de ${selectedMonth}`);
 	} else {
-		const monthlyTotals = monthlyMovementTotals(data.movements);
+		const yearSelect = $('#chart-year') as HTMLSelectElement;
+		const currentYear = String(new Date().getFullYear());
+		const previousYear = String(new Date().getFullYear() - 1);
+		const years = [...new Set([currentYear, previousYear, ...sourceMovements.map((item) => item.date.slice(0, 4))])].sort((a, b) => b.localeCompare(a));
+		const selectedYear = yearSelect.value && (yearSelect.value === 'all' || years.includes(yearSelect.value)) ? yearSelect.value : currentYear;
+		yearSelect.innerHTML = `<option value="all">Todos los años</option>${years.map((year) => `<option value="${year}">${year}</option>`).join('')}`;
+		yearSelect.value = selectedYear;
+		syncSelectControl(yearSelect);
+		const chartMovements = selectedYear === 'all'
+			? sourceMovements
+			: sourceMovements.filter((item) => item.date.startsWith(selectedYear));
+		const monthlyTotals = monthlyMovementTotals(chartMovements);
 		const hasMultipleYears = monthlyTotals.length > 0 && monthlyTotals[0].month.slice(0, 4) !== monthlyTotals[monthlyTotals.length - 1].month.slice(0, 4);
 		const monthLabel = new Intl.DateTimeFormat('es-ES', hasMultipleYears ? { month: 'short', year: '2-digit' } : { month: 'short' });
 		const monthTitle = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' });
@@ -159,13 +171,13 @@ function renderSummaryChart(month: string, movementCount: number) {
 	const chartData = {
 		labels: periods.map((period) => period.label),
 		datasets: [
-			{ label: 'Ingresos', data: periods.map((period) => period.income), backgroundColor: '#70bd8a', borderRadius: 5, maxBarThickness: 30 },
-			{ label: 'Gastos', data: periods.map((period) => period.expenses), backgroundColor: '#f0aaa2', borderRadius: 5, maxBarThickness: 30 },
+			{ label: 'Ingresos', data: periods.map((period) => period.income), backgroundColor: '#4c979b', borderRadius: 6, maxBarThickness: 30 },
+			{ label: 'Gastos', data: periods.map((period) => period.expenses), backgroundColor: '#e88b80', borderRadius: 6, maxBarThickness: 30 },
 		],
 	};
 	const css = getComputedStyle(document.documentElement);
-	const mutedColor = css.getPropertyValue('--muted').trim() || '#68756d';
-	const lineColor = css.getPropertyValue('--line').trim() || '#e5e9e5';
+	const mutedColor = css.getPropertyValue('--muted').trim() || '#5f717a';
+	const lineColor = css.getPropertyValue('--line').trim() || '#d9e4e4';
 	const chartOptions: ChartOptions<'bar'> = {
 		responsive: true,
 		maintainAspectRatio: false,
@@ -203,33 +215,69 @@ function renderSummaryChart(month: string, movementCount: number) {
 
 function renderSummary() {
 	const month = ($('#summary-month') as HTMLInputElement).value;
-	const summary = summarizeMovements(data.movements, month);
+	const accountSelect = $('#summary-account') as HTMLSelectElement;
+	updateSelect(accountSelect, data.accounts, 'Todas las cuentas');
+	const accountId = accountSelect.value;
+	const scopedMovements = accountId && accountId !== 'all'
+		? data.movements.filter((item) => item.accountId === accountId)
+		: data.movements;
+	const summary = summarizeMovements(scopedMovements, month);
 	$('#summary-income').textContent = formatCurrency(summary.income);
 	$('#summary-expenses').textContent = formatCurrency(summary.expenses);
 	$('#summary-balance').textContent = formatCurrency(summary.balance);
+	const savingsRate = summary.income > 0 ? Math.round(((summary.income - summary.expenses) / summary.income) * 100) : 0;
+	$('#summary-savings-rate').textContent = summary.income > 0 ? `${savingsRate} %` : '—';
+	$('#summary-savings-foot').textContent = summary.income > 0
+		? (savingsRate >= 0 ? 'Porcentaje ahorrado' : 'Gastas más de lo ingresado')
+		: 'Sin ingresos en el periodo';
 	$('#summary-count').textContent = `${summary.count} ${summary.count === 1 ? 'movimiento' : 'movimientos'} ${month ? 'en este mes' : 'en total'}`;
 	$('#summary-description').textContent = month ? 'Así van tus finanzas en el mes seleccionado.' : 'Así van tus finanzas en todos los periodos.';
 	$('#summary-category-subtitle').textContent = month ? 'Principales categorías del mes seleccionado' : 'Principales categorías de todos los periodos';
 	$('#summary-clear-period').toggleAttribute('disabled', !month);
 
-	renderSummaryChart(month, summary.count);
+	renderSummaryChart(month, summary.count, scopedMovements);
 
 	const categoryTotals = new Map<string, number>();
-	for (const movement of data.movements.filter((item) => (!month || item.date.startsWith(month)) && item.type === 'expense')) {
+	for (const movement of scopedMovements.filter((item) => (!month || item.date.startsWith(month)) && item.type === 'expense')) {
 		categoryTotals.set(movement.categoryId, (categoryTotals.get(movement.categoryId) ?? 0) + movement.amount);
 	}
 	const categoryMap = new Map(data.categories.map((category) => [category.id, category]));
 	const totals = [...categoryTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+	const totalExpenses = summary.expenses || 1;
 	$('#summary-categories').innerHTML = totals.length
 		? totals.map(([id, amount]) => {
 			const category = categoryMap.get(id);
+			const percent = Math.max(2, Math.round((amount / totalExpenses) * 100));
 			return `<div class="summary-category">
 				<span class="category-emoji">${escapeHtml(category?.emoji ?? '🧾')}</span>
-				<span class="summary-category-name">${escapeHtml(category?.name ?? 'Categoría')}</span>
-				<strong>${escapeHtml(formatCurrency(amount))}</strong>
+				<div class="summary-category-body">
+					<div class="summary-category-top">
+						<span class="summary-category-name">${escapeHtml(category?.name ?? 'Categoría')}</span>
+						<strong>${escapeHtml(formatCurrency(amount))} <small>${percent}%</small></strong>
+					</div>
+					<div class="summary-category-bar" aria-hidden="true"><span style="width:${percent}%"></span></div>
+				</div>
 			</div>`;
 		}).join('')
 		: '<div class="empty-state compact-empty">Todavía no hay gastos en este periodo.</div>';
+
+	const accountMap = new Map(data.accounts.map((account) => [account.id, account]));
+	const recent = filterMovements(scopedMovements, { month, type: 'all', categoryId: 'all', accountId: 'all' }).slice(0, 5);
+	$('#summary-recent-movements').innerHTML = recent.length
+		? recent.map((movement) => {
+			const category = categoryMap.get(movement.categoryId);
+			const account = accountMap.get(movement.accountId);
+			const isExpense = movement.type === 'expense';
+			return `<div class="recent-movement-row">
+				<span class="transaction-symbol ${isExpense ? 'expense' : ''}">${escapeHtml(category?.emoji ?? (isExpense ? '↘' : '↗'))}</span>
+				<div class="recent-movement-main">
+					<strong>${escapeHtml(movement.description)}</strong>
+					<small>${escapeHtml(category?.name ?? 'Sin categoría')} · ${escapeHtml(account?.name ?? 'Sin cuenta')} · ${escapeHtml(movement.date)}</small>
+				</div>
+				<strong class="${isExpense ? 'amount-expense' : 'amount-income'}">${isExpense ? '-' : '+'}${escapeHtml(formatCurrency(movement.amount))}</strong>
+			</div>`;
+		}).join('')
+		: '<div class="empty-state compact-empty">Aún no hay movimientos en este periodo.</div>';
 }
 
 function renderMovements(resetPage = false) {
@@ -245,19 +293,40 @@ function renderMovements(resetPage = false) {
 		categoryId: categoryFilter.value,
 		accountId: ($('#account-filter') as HTMLSelectElement).value,
 	};
-	const activeFilterCount = [typeFilter.value !== 'all', filters.categoryId !== 'all', filters.accountId !== 'all'].filter(Boolean).length;
+	const searchQuery = ($('#movement-search') as HTMLInputElement).value.trim().toLocaleLowerCase('es');
+	const activeFilterCount = [Boolean(searchQuery), typeFilter.value !== 'all', filters.categoryId !== 'all', filters.accountId !== 'all'].filter(Boolean).length;
 	const filterCount = $('#movement-filter-count');
 	filterCount.textContent = String(activeFilterCount);
 	filterCount.hidden = activeFilterCount === 0;
 	const accounts = new Map(data.accounts.map((account) => [account.id, account]));
 	const categories = new Map(data.categories.map((category) => [category.id, category]));
-	const movements = filterMovements(data.movements, filters);
+	const movements = filterMovements(data.movements, filters).filter((movement) => {
+		if (!searchQuery) return true;
+		const categoryName = categories.get(movement.categoryId)?.name ?? '';
+		const accountName = accounts.get(movement.accountId)?.name ?? '';
+		const haystack = `${movement.description} ${categoryName} ${accountName} ${movement.amount.toFixed(2)} ${formatCurrency(movement.amount)}`.toLocaleLowerCase('es');
+		return haystack.includes(searchQuery);
+	});
 	const pageSize = Number(($('#movement-page-size') as HTMLSelectElement).value);
 	const page = paginateMovements(movements, movementPage, pageSize);
 	movementPage = page.page;
 	movementPageCount = page.pageCount;
 	const periodDescription = month ? 'en este periodo' : 'en todos los periodos';
 	$('#movement-count').textContent = `${movements.length} ${movements.length === 1 ? 'movimiento' : 'movimientos'} ${periodDescription}`;
+	const filteredSummary = $('#movement-filtered-summary');
+	if (movements.length > 0 && (activeFilterCount > 0 || Boolean(month))) {
+		const fIncome = movements.filter((item) => item.type === 'income').reduce((sum, item) => sum + item.amount, 0);
+		const fExpenses = movements.filter((item) => item.type === 'expense').reduce((sum, item) => sum + item.amount, 0);
+		const fBalance = fIncome - fExpenses;
+		$('#filtered-income').textContent = formatCurrency(fIncome);
+		$('#filtered-expenses').textContent = formatCurrency(fExpenses);
+		const balEl = $('#filtered-balance');
+		balEl.textContent = formatCurrency(fBalance);
+		balEl.className = fBalance >= 0 ? 'amount-income' : 'amount-expense';
+		filteredSummary.hidden = false;
+	} else {
+		filteredSummary.hidden = true;
+	}
 	$('#movement-clear-period').toggleAttribute('disabled', !month);
 	$('#movement-page-status').textContent = movements.length
 		? `${page.start + 1}–${page.end} de ${movements.length} · Página ${page.page + 1} de ${page.pageCount}`
@@ -286,7 +355,7 @@ function renderMovements(resetPage = false) {
 				<td><span class="table-category">${emoji} ${categoryName}</span></td>
 				<td>${accountName}</td>
 				<td class="${amountClass}">${amount}</td>
-				<td><div class="row-actions"><button class="text-button" type="button" data-edit="${escapeHtml(movement.id)}">Editar</button><button class="text-button" type="button" data-delete="${escapeHtml(movement.id)}">Eliminar</button></div></td>
+				<td><div class="row-actions"><button class="row-icon-button" type="button" data-edit="${escapeHtml(movement.id)}" aria-label="Editar movimiento" title="Editar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button class="row-icon-button row-icon-danger" type="button" data-delete="${escapeHtml(movement.id)}" aria-label="Eliminar movimiento" title="Eliminar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div></td>
 			</tr>`,
 			mobile: `<article class="movement-mobile-card" role="listitem">
 				<div class="movement-mobile-main">
@@ -318,16 +387,22 @@ function renderMovements(resetPage = false) {
 }
 
 function renderCategories() {
-	$('#category-count').textContent = String(data.categories.length);
+	const searchQuery = ($('#category-search') as HTMLInputElement).value.trim().toLocaleLowerCase('es');
+	const filtered = searchQuery
+		? data.categories.filter((category) => category.name.toLocaleLowerCase('es').includes(searchQuery) || (category.type === 'income' ? 'ingreso' : 'gasto').includes(searchQuery))
+		: data.categories;
+	$('#category-count').textContent = searchQuery ? `${filtered.length} / ${data.categories.length}` : String(data.categories.length);
 	const usage = new Map<string, number>();
 	for (const movement of data.movements) usage.set(movement.categoryId, (usage.get(movement.categoryId) ?? 0) + 1);
-	$('#category-list').innerHTML = data.categories.map((category) => `
+	$('#category-list').innerHTML = filtered.length
+		? filtered.map((category) => `
 		<article class="entity-row">
 			<span class="entity-leading" style="background:${escapeHtml(category.color)}18;color:${escapeHtml(category.color)}">${escapeHtml(category.emoji)}</span>
 			<div class="entity-main"><strong>${escapeHtml(category.name)}</strong><small>${category.type === 'income' ? 'Ingreso' : 'Gasto'} · ${usage.get(category.id) ?? 0} movimientos</small></div>
-			<button class="text-button" type="button" data-edit-category="${escapeHtml(category.id)}">Editar</button>
-			<button class="text-button danger-text" type="button" data-delete-category="${escapeHtml(category.id)}" ${usage.has(category.id) ? 'disabled title="Tiene movimientos asociados"' : ''}>Eliminar</button>
-		</article>`).join('');
+			<button class="row-icon-button" type="button" data-edit-category="${escapeHtml(category.id)}" aria-label="Editar categoría" title="Editar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+			<button class="row-icon-button row-icon-danger" type="button" data-delete-category="${escapeHtml(category.id)}" aria-label="Eliminar categoría" title="${usage.has(category.id) ? 'Tiene movimientos asociados' : 'Eliminar'}" ${usage.has(category.id) ? 'disabled' : ''}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>
+		</article>`).join('')
+		: '<div class="empty-state compact-empty">No hay categorías que coincidan con tu búsqueda.</div>';
 }
 
 function renderAccounts() {
@@ -545,6 +620,8 @@ async function reloadData() {
 	data = await initializeData();
 	applyTheme(data.preferences.theme);
 	renderAll();
+	const initialPage = window.location.hash.slice(1);
+	if (initialPage && initialPage in SECTION_LABELS) navigate(initialPage, false);
 }
 
 async function saveAndRender(store: 'accounts' | 'categories' | 'movements' | 'preferences', record: Account | Category | Movement | Preferences) {
@@ -552,12 +629,30 @@ async function saveAndRender(store: 'accounts' | 'categories' | 'movements' | 'p
 	await reloadData();
 }
 
-function navigate(page: string) {
-	if (!['summary', 'movements', 'categories', 'accounts', 'profiles', 'import'].includes(page)) return;
+const SECTION_LABELS: Record<string, string> = {
+	summary: 'Resumen',
+	movements: 'Movimientos',
+	categories: 'Categorías',
+	accounts: 'Cuentas',
+	profiles: 'Perfiles',
+	import: 'Importar extracto',
+};
+
+function navigate(page: string, updateHash = true) {
+	if (!(page in SECTION_LABELS)) return;
 	document.querySelectorAll<HTMLElement>('[data-page]').forEach((section) => { section.hidden = section.dataset.page !== page; });
 	document.querySelectorAll<HTMLElement>('.nav-item[data-nav]').forEach((item) => item.classList.toggle('active', item.dataset.nav === page));
-	$('#current-section').textContent = page.toUpperCase();
+	$('#current-section').textContent = SECTION_LABELS[page].toUpperCase();
+	if (updateHash && window.location.hash !== `#${page}`) {
+		window.history.pushState(null, '', `#${page}`);
+	}
+	window.scrollTo({ top: 0, behavior: 'instant' });
 }
+
+window.addEventListener('hashchange', () => {
+	const page = window.location.hash.slice(1) || 'summary';
+	navigate(page, false);
+});
 
 document.querySelectorAll<HTMLElement>('[data-nav]').forEach((button) => {
 	button.addEventListener('click', (event) => {
@@ -642,6 +737,8 @@ $('#theme-toggle').addEventListener('click', async () => {
 		await transition.updateCallbackDone;
 	} catch (error) { notify(error instanceof Error ? error.message : 'No se pudo guardar el tema.'); }
 });
+$('#chart-year').addEventListener('change', renderSummary);
+$('#summary-account').addEventListener('change', renderSummary);
 $('#summary-month').addEventListener('change', renderSummary);
 $('#summary-clear-period').addEventListener('click', () => {
 	const period = $('#summary-month') as HTMLInputElement;
@@ -698,6 +795,7 @@ document.addEventListener('keydown', (event) => {
 		openRowActions.querySelector('summary')?.focus();
 	}
 });
+$('#movement-search').addEventListener('input', () => renderMovements(true));
 $('#type-filter').addEventListener('change', () => renderMovements(true));
 $('#category-filter').addEventListener('change', () => renderMovements(true));
 $('#account-filter').addEventListener('change', () => renderMovements(true));
@@ -706,6 +804,7 @@ $('#movement-page-first').addEventListener('click', () => { movementPage = 0; re
 $('#movement-page-previous').addEventListener('click', () => { movementPage -= 1; renderMovements(); });
 $('#movement-page-next').addEventListener('click', () => { movementPage += 1; renderMovements(); });
 $('#movement-page-last').addEventListener('click', () => { movementPage = movementPageCount - 1; renderMovements(); });
+$('#summary-add-movement').addEventListener('click', () => openMovement());
 $('#add-movement').addEventListener('click', () => openMovement());
 $('#open-statement-import').addEventListener('click', () => navigate('import'));
 $('#return-to-movements').addEventListener('click', () => navigate('movements'));
@@ -766,6 +865,7 @@ const handleMovementAction = async (event: Event) => {
 $('#movement-rows').addEventListener('click', handleMovementAction);
 $('#movement-mobile-list').addEventListener('click', handleMovementAction);
 
+$('#category-search').addEventListener('input', () => renderCategories());
 $('#category-form').addEventListener('submit', async (event) => {
 	event.preventDefault();
 	const id = ($('#category-id') as HTMLInputElement).value;
@@ -1031,6 +1131,8 @@ try {
 	enhanceDatePickers();
 	applyTheme(data.preferences.theme);
 	renderAll();
+	const initialPage = window.location.hash.slice(1);
+	if (initialPage && initialPage in SECTION_LABELS) navigate(initialPage, false);
 } catch (error) {
 	notify(error instanceof Error ? error.message : 'No se pudieron cargar los datos locales.');
 }

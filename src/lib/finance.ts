@@ -224,7 +224,7 @@ export function validateBackup(input: unknown): Backup {
 	}
 	const legacy = input.version === 1;
 	const profileId = 'perfil-principal-importado';
-	const profilesInput = legacy ? [{ id: profileId, name: 'Perfil principal', color: '#347d5b' }] : input.profiles;
+	const profilesInput = legacy ? [{ id: profileId, name: 'Perfil principal', color: '#366a7f' }] : input.profiles;
 	if (!Array.isArray(profilesInput)) throw new Error('La copia no incluye perfiles válidos.');
 	const profiles = profilesInput.map((entry) => {
 		if (!isRecord(entry)) throw new Error('Hay un perfil no válido en la copia.');

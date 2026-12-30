@@ -27,7 +27,7 @@ interface CategorySuggestion {
 }
 
 const CATEGORY_STYLES: Record<string, Pick<CategorySuggestion, 'color' | 'emoji'>> = {
-	'Salario': { color: '#347d5b', emoji: '💼' },
+	'Salario': { color: '#366a7f', emoji: '💼' },
 	'Alimentación': { color: '#df9d48', emoji: '🛒' },
 	'Restaurantes': { color: '#d76559', emoji: '🍽️' },
 	'Transporte': { color: '#6c8cbd', emoji: '🚆' },
@@ -36,16 +36,16 @@ const CATEGORY_STYLES: Record<string, Pick<CategorySuggestion, 'color' | 'emoji'
 	'Compras': { color: '#df9d48', emoji: '🛍️' },
 	'Vivienda': { color: '#d76559', emoji: '🏠' },
 	'Seguros': { color: '#6c8cbd', emoji: '🛡️' },
-	'Préstamos': { color: '#819087', emoji: '🏦' },
+	'Préstamos': { color: '#5f717a', emoji: '🏦' },
 	'Ocio': { color: '#9a7abd', emoji: '🎟️' },
-	'Transferencias': { color: '#819087', emoji: '↗️' },
-	'Ingresos por Bizum': { color: '#70bd8a', emoji: '📲' },
-	'Transferencias recibidas': { color: '#70bd8a', emoji: '↙️' },
-	'Otros gastos': { color: '#819087', emoji: '🧾' },
-	'Otros ingresos': { color: '#70bd8a', emoji: '✨' },
+	'Transferencias': { color: '#5f717a', emoji: '↗️' },
+	'Ingresos por Bizum': { color: '#4c979b', emoji: '📲' },
+	'Transferencias recibidas': { color: '#4c979b', emoji: '↙️' },
+	'Otros gastos': { color: '#5f717a', emoji: '🧾' },
+	'Otros ingresos': { color: '#4c979b', emoji: '✨' },
 };
 
-const MERCHANT_COLORS = ['#347d5b', '#70bd8a', '#df9d48', '#6c8cbd', '#9a7abd', '#d76559', '#819087'];
+const MERCHANT_COLORS = ['#366a7f', '#4c979b', '#2d5a6b', '#6c8cbd', '#df9d48', '#d76559', '#9a7abd'];
 const MERCHANT_SUFFIXES = new Set([
 	'es', 'espana', 'sa', 'sau', 'sl', 'slu', 'srl', 'ltd', 'limited', 'inc', 'llc', 'bv', 'gmbh',
 	'com', 'net', 'org', 'madrid', 'aranjuez', 'barcelona', 'valencia', 'sevilla', 'malaga', 'alicante',
