@@ -13,9 +13,12 @@ yarn-error.log*
 pnpm-debug.log*
 
 
+# local bank statements and financial documents
+/public/files/
+
 # environment variables
-.env
-.env.production
+.env*
+!.env.example
 
 # macOS-specific files
 .DS_Store
