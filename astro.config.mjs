@@ -2,8 +2,12 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
-const [repositoryOwner, repositoryName] = process.env.GITHUB_REPOSITORY?.split('/') ?? [];
-const isGitHubActions = process.env.GITHUB_ACTIONS === 'true';
+/** @type {{ process?: { env?: Record<string, string | undefined> } }} */
+const runtime = globalThis;
+const env = runtime.process?.env ?? {};
+
+const [repositoryOwner, repositoryName] = env.GITHUB_REPOSITORY?.split('/') ?? [];
+const isGitHubActions = env.GITHUB_ACTIONS === 'true';
 const isUserSite = repositoryName === `${repositoryOwner}.github.io`;
 const base = isGitHubActions && repositoryName && !isUserSite ? `/${repositoryName}` : '/';
 
